@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Daily Draw — Creative Ticket Deck</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,500;0,600;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0c1e2e;
+    --bg-grid: rgba(255,255,255,0.045);
+    --paper: #ece1c8;
+    --paper-shadow: #d8caa8;
+    --ink: #1f2d3a;
+    --ink-soft: #4a5563;
+    --cyan: #6fd0e0;
+    --draw: #34618f;
+    --photo: #a85a2e;
+    --write: #6b4c8a;
+    --build: #3f7d4e;
+    --skip: #8a7a5c;
+  }
+  *{ box-sizing: border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    min-height:100vh;
+    background:
+      linear-gradient(var(--bg-grid) 1px, transparent 1px) 0 0/40px 40px,
+      linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px) 0 0/40px 40px,
+      var(--bg);
+    font-family:'Spectral', serif;
+    color:var(--paper);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding: 48px 20px 80px;
+  }
+  .eyebrow{
+    font-family:'Space Mono', monospace;
+    font-size:11px;
+    letter-spacing:.22em;
+    text-transform:uppercase;
+    color:var(--cyan);
+    opacity:.85;
+    margin-bottom:6px;
+  }
+  h1{
+    font-family:'Spectral', serif;
+    font-weight:600;
+    font-size:28px;
+    margin:0 0 4px;
+    letter-spacing:.01em;
+  }
+  .sub{
+    font-family:'Space Mono', monospace;
+    font-size:12px;
+    color:#9fb4c4;
+    margin-bottom:40px;
+    text-align:center;
+    max-width:420px;
+    line-height:1.6;
+  }
+
+  .stack-wrap{
+    position:relative;
+    width:420px;
+    max-width:90vw;
+  }
+  .stack-shadow{
+    position:absolute;
+    inset:0;
+    border-radius:4px;
+    background:var(--paper-shadow);
+  }
+  .stack-shadow.s1{ transform: rotate(3deg) translate(4px,6px); opacity:.5; }
+  .stack-shadow.s2{ transform: rotate(-2.5deg) translate(-3px,4px); opacity:.35; }
+
+  .ticket{
+    position:relative;
+    background:var(--paper);
+    color:var(--ink);
+    border-radius:4px;
+    padding:26px 26px 20px;
+    box-shadow: 0 18px 40px rgba(0,0,0,.45);
+    transform: rotate(-0.6deg);
+    min-height: 320px;
+    display:flex;
+    flex-direction:column;
+    transition: opacity .15s ease;
+  }
+  .perf{
+    position:absolute;
+    top:0; left:0; right:0;
+    height:14px;
+    background-image: radial-gradient(circle, var(--bg) 3.5px, transparent 3.6px);
+    background-size: 18px 14px;
+    background-position: 9px 0;
+    border-bottom: 1px dashed rgba(31,45,58,.35);
+  }
+  .ticket-top{
+    margin-top:18px;
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+  }
+  .ticket-id{
+    font-family:'Space Mono', monospace;
+    font-size:11px;
+    color:var(--ink-soft);
+    letter-spacing:.05em;
+  }
+  .stamp{
+    font-family:'Space Mono', monospace;
+    font-weight:700;
+    font-size:12px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    padding:5px 10px;
+    border:2px solid currentColor;
+    border-radius:3px;
+    transform: rotate(4deg);
+    opacity:.9;
+  }
+  .stamp.draw{ color:var(--draw); }
+  .stamp.photo{ color:var(--photo); }
+  .stamp.write{ color:var(--write); }
+  .stamp.build{ color:var(--build); }
+
+  .skipped-line{
+    font-family:'Space Mono', monospace;
+    font-size:10px;
+    color:var(--ink-soft);
+    letter-spacing:.02em;
+    margin-top:14px;
+    line-height:1.6;
+  }
+  .skipped-line b{ color:var(--skip); text-decoration: line-through; text-decoration-color: var(--skip); }
+
+  .prompt-body{
+    display:flex;
+    align-items:center;
+    margin: 16px 0;
+  }
+  .prompt-title{
+    font-size:22px;
+    font-weight:600;
+    line-height:1.35;
+  }
+  .prompt-detail{
+    font-size:16px;
+    font-style:italic;
+    color:var(--ink-soft);
+    margin-top:8px;
+    line-height:1.5;
+  }
+
+  .ticket-footer{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    border-top:1px dashed rgba(31,45,58,.35);
+    padding-top:10px;
+    margin-top:auto;
+    font-family:'Space Mono', monospace;
+    font-size:10.5px;
+    color:var(--ink-soft);
+    letter-spacing:.03em;
+  }
+
+  .today-actions{
+    width:420px;
+    max-width:90vw;
+    margin-top:18px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .action-row{
+    display:flex;
+    gap:10px;
+  }
+  textarea{
+    width:100%;
+    min-height:70px;
+    resize:vertical;
+    background:rgba(255,255,255,.06);
+    border:1px solid rgba(255,255,255,.18);
+    border-radius:4px;
+    color:var(--paper);
+    font-family:'Spectral', serif;
+    font-size:14px;
+    padding:10px 12px;
+  }
+  textarea::placeholder{ color:#7f93a3; }
+  textarea:focus{ outline:none; border-color:var(--cyan); }
+
+  .logged-note{
+    background:rgba(255,255,255,.05);
+    border:1px solid rgba(255,255,255,.12);
+    border-left:3px solid var(--build);
+    border-radius:4px;
+    padding:12px 14px;
+    font-size:14px;
+    line-height:1.5;
+    color:#dbe6ec;
+  }
+  .logged-note .label{
+    font-family:'Space Mono', monospace;
+    font-size:10px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:#9fb4c4;
+    display:block;
+    margin-bottom:6px;
+  }
+
+  .hint{
+    font-family:'Space Mono', monospace;
+    font-size:10.5px;
+    color:#6f8393;
+    text-align:center;
+  }
+
+  .controls{
+    width:420px;
+    max-width:90vw;
+    margin-top:24px;
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+  }
+  button{
+    font-family:'Space Mono', monospace;
+    font-size:12px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    cursor:pointer;
+    border-radius:3px;
+    padding:12px 16px;
+    transition: transform .12s ease, opacity .12s ease;
+    flex:1;
+  }
+  button:active{ transform: scale(0.98); }
+  button:disabled{ opacity:.4; cursor:default; }
+  .btn-primary{
+    background:var(--cyan);
+    color:#06222c;
+    border:none;
+    font-weight:700;
+  }
+  .btn-ghost{
+    background:transparent;
+    color:#9fb4c4;
+    border:1px solid rgba(255,255,255,.25);
+  }
+  .btn-ghost:hover{ border-color: var(--cyan); color:var(--cyan); }
+  .btn-skip{
+    background:transparent;
+    color:#c7b892;
+    border:1px solid rgba(199,184,146,.4);
+  }
+  .btn-skip:hover{ border-color: var(--skip); color:#e4d6ae; }
+  .btn-small{
+    flex:none;
+    padding:8px 12px;
+    font-size:11px;
+  }
+
+  .tally{
+    display:flex;
+    gap:10px;
+    justify-content:center;
+    font-family:'Space Mono', monospace;
+    font-size:10.5px;
+    color:#9fb4c4;
+    flex-wrap:wrap;
+  }
+  .tally span b{ color:var(--paper); }
+  .tally .dot{ display:inline-block; width:7px; height:7px; border-radius:50%; margin-right:5px; vertical-align:middle; }
+  .dot.draw{ background:#5f9bd6; }
+  .dot.photo{ background:#e0885a; }
+  .dot.write{ background:#a983cf; }
+  .dot.build{ background:#6cbb7e; }
+
+  .archive{
+    width:420px;
+    max-width:90vw;
+    margin-top:22px;
+  }
+  .archive-toggle{
+    width:100%;
+    background:transparent;
+    border:none;
+    color:#9fb4c4;
+    font-family:'Space Mono', monospace;
+    font-size:11px;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    padding:8px 0;
+    text-align:center;
+    cursor:pointer;
+  }
+  .archive-toggle:hover{ color:var(--cyan); }
+  .archive-list{
+    display:none;
+    flex-direction:column;
+    gap:8px;
+    max-height:300px;
+    overflow-y:auto;
+    padding-top:8px;
+  }
+  .archive-list.open{ display:flex; }
+  .archive-item{
+    background:rgba(255,255,255,.04);
+    border:1px solid rgba(255,255,255,.08);
+    border-radius:3px;
+    padding:9px 12px;
+    font-family:'Space Mono', monospace;
+    font-size:10.5px;
+    color:#b9c9d6;
+  }
+  .archive-item-top{
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+    align-items:center;
+  }
+  .archive-item .cat{ flex-shrink:0; text-transform:uppercase; letter-spacing:.06em; }
+  .archive-item .cat.draw{ color:#5f9bd6; }
+  .archive-item .cat.photo{ color:#e0885a; }
+  .archive-item .cat.write{ color:#a983cf; }
+  .archive-item .cat.build{ color:#6cbb7e; }
+  .archive-item .txt{ flex:1; color:#8ea0b0; font-family:'Spectral', serif; font-size:12px; }
+  .archive-item .status-tag{
+    font-size:9px;
+    padding:2px 6px;
+    border-radius:3px;
+    border:1px solid rgba(255,255,255,.2);
+  }
+  .archive-item .status-tag.done{ color:#6cbb7e; border-color:rgba(108,187,126,.4); }
+  .archive-item .status-tag.pending{ color:#8ea0b0; border-color:rgba(255,255,255,.15); }
+  .archive-item .note{
+    margin-top:6px;
+    color:#7c8fa0;
+    font-family:'Spectral', serif;
+    font-size:12px;
+    font-style:italic;
+    line-height:1.45;
+  }
+  .archive-thumb{
+    display:block;
+    margin-top:8px;
+    max-width:100%;
+    max-height:160px;
+    border-radius:3px;
+    border:1px solid rgba(255,255,255,.12);
+  }
+
+  .upload-row{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+  .upload-label{
+    font-family:'Space Mono', monospace;
+    font-size:11px;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    color:#9fb4c4;
+    border:1px solid rgba(255,255,255,.25);
+    border-radius:3px;
+    padding:9px 14px;
+    cursor:pointer;
+    transition: border-color .12s ease, color .12s ease;
+  }
+  .upload-label:hover{ border-color:var(--cyan); color:var(--cyan); }
+  .upload-label input{ display:none; }
+  .image-preview{
+    position:relative;
+    display:inline-block;
+  }
+  .image-preview img{
+    max-width:120px;
+    max-height:90px;
+    border-radius:3px;
+    border:1px solid rgba(255,255,255,.2);
+    display:block;
+  }
+  .image-preview .remove-img{
+    position:absolute;
+    top:-8px;
+    right:-8px;
+    width:20px;
+    height:20px;
+    border-radius:50%;
+    background:#0c1e2e;
+    border:1px solid rgba(255,255,255,.3);
+    color:var(--paper);
+    font-family:'Space Mono', monospace;
+    font-size:11px;
+    line-height:1;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    padding:0;
+    flex:none;
+  }
+  .logged-note img.logged-image{
+    display:block;
+    max-width:100%;
+    border-radius:4px;
+    margin-top:10px;
+    border:1px solid rgba(255,255,255,.12);
+  }
+  .archive-item .skipped-note{
+    margin-top:6px;
+    color:#8a7a5c;
+    font-size:10px;
+  }
+  .archive-empty{ text-align:center; color:#6f8393; font-family:'Space Mono', monospace; font-size:11px; padding:14px 0; }
+
+  .status{
+    text-align:center;
+    font-family:'Space Mono', monospace;
+    font-size:11px;
+    color:#6f8393;
+    min-height:16px;
+    margin-top:2px;
+  }
+</style>
+</head>
+<body>
+
+<div class="eyebrow">Mave Made Studio &middot; Field Kit</div>
+<h1>The Daily Draw</h1>
+<div class="sub">One ticket a day, pulled at random from the deck &mdash; drawing, photography, writing, and fabrication prompts, shuffled together. Skip a ticket and it goes back in the pile.</div>
+
+<div class="stack-wrap">
+  <div class="stack-shadow s1"></div>
+  <div class="stack-shadow s2"></div>
+  <div class="ticket" id="ticket">
+    <div class="perf"></div>
+    <div class="ticket-top">
+      <div class="ticket-id" id="ticketId">TICKET —</div>
+      <div class="stamp" id="stamp">—</div>
+    </div>
+    <div class="prompt-body">
+      <div>
+        <div class="prompt-title" id="promptTitle">Loading today's ticket&hellip;</div>
+        <div class="prompt-detail" id="promptDetail"></div>
+      </div>
+    </div>
+    <div id="skippedLine"></div>
+    <div class="ticket-footer">
+      <span id="pulledOn">—</span>
+      <span id="roundLabel">Round 1</span>
+    </div>
+  </div>
+</div>
+
+<div class="today-actions" id="todayActions"></div>
+
+<div class="controls">
+  <div class="tally" id="tally"></div>
+  <div class="action-row">
+    <button class="btn-ghost" id="exportBtn">Export backup</button>
+    <button class="btn-ghost" id="importBtn">Import backup</button>
+  </div>
+  <input type="file" accept="application/json" id="importFile" style="display:none">
+  <button class="btn-ghost" id="reshuffleBtn">Reshuffle full deck</button>
+  <div class="status" id="status"></div>
+</div>
+
+<div class="archive">
+  <button class="archive-toggle" id="archiveToggle">Show archive ▾</button>
+  <div class="archive-list" id="archiveList"></div>
+</div>
+
+<script>
+(function(){
+  const CATS = {
+    draw:  { label: 'Draw',  stampClass: 'draw' },
+    photo: { label: 'Photo', stampClass: 'photo' },
+    write: { label: 'Write', stampClass: 'write' },
+    build: { label: 'Build', stampClass: 'build' }
+  };
+
+  const PROMPTS = [
+    // DRAWING
+    { cat:'draw', title:'One-point perspective', detail:'A hallway or street receding to a vanishing point.' },
+    { cat:'draw', title:'Two-point perspective', detail:'A building corner from a low angle.' },
+    { cat:'draw', title:'Three-point perspective', detail:'A tall object viewed from directly below.' },
+    { cat:'draw', title:'Value study — 3 tones', detail:'One object in only 3 tones, no line.' },
+    { cat:'draw', title:'Value study — 5 tones', detail:'The same object again, in 5 tones.' },
+    { cat:'draw', title:'Gesture drawing', detail:'Five 60-second poses.' },
+    { cat:'draw', title:'Negative space', detail:'Draw only the space around an object.' },
+    { cat:'draw', title:'Foreshortening', detail:'A limb pointing at the viewer.' },
+    { cat:'draw', title:'Cross-hatching', detail:'Render a sphere using only line.' },
+    { cat:'draw', title:'Contour drawing', detail:'No looking at the page.' },
+    { cat:'draw', title:'Atmospheric perspective', detail:'A landscape with 3 fading depth layers.' },
+    { cat:'draw', title:'Light source study', detail:'One object lit from 3 different angles.' },
+    { cat:'draw', title:'Proportion', detail:'A full figure using only basic shapes first, then refine.' },
+    // PHOTOGRAPHY
+    { cat:'photo', title:'Golden hour', detail:'The same object shot at two different times of day.' },
+    { cat:'photo', title:'Backlighting', detail:'Silhouette a subject against a bright background.' },
+    { cat:'photo', title:'Leading lines', detail:'A composition where a line pulls the eye to your subject.' },
+    { cat:'photo', title:'Shallow depth of field', detail:'Isolate a small object from its background.' },
+    { cat:'photo', title:'Hard light vs. soft light', detail:'Same subject, direct sun vs. open shade.' },
+    { cat:'photo', title:'Rule of thirds, then break it', detail:'Subject centered, then off-grid.' },
+    { cat:'photo', title:'Reflections', detail:'Find and shoot a reflective surface.' },
+    { cat:'photo', title:'Low-key lighting', detail:'Mostly shadow, one small light source.' },
+    { cat:'photo', title:'High-key lighting', detail:'Bright, minimal shadow.' },
+    { cat:'photo', title:'Framing', detail:'Shoot through a doorway, window, or gap.' },
+    { cat:'photo', title:'Motion blur', detail:'Capture movement with a slower shutter.' },
+    { cat:'photo', title:'Color temperature contrast', detail:'Warm light and cool light in the same frame.' },
+    // WRITING
+    { cat:'write', title:'Dialogue only', detail:'A scene with no narration, just two voices.' },
+    { cat:'write', title:'Unreliable narrator', detail:'Describe an event where the narrator is wrong about it.' },
+    { cat:'write', title:'Second person', detail:'A paragraph addressed to "you."' },
+    { cat:'write', title:'Compression', detail:'A full story in exactly 100 words.' },
+    { cat:'write', title:'Sensory limit', detail:'Describe a room using only smell and sound.' },
+    { cat:'write', title:'In medias res', detail:'Start mid-action, no setup.' },
+    { cat:'write', title:'One long sentence', detail:'No periods, just momentum.' },
+    { cat:'write', title:'Object as narrator', detail:'Tell a scene from an inanimate object\'s point of view.' },
+    { cat:'write', title:'Subtext', detail:'Two characters talk about one thing but mean another.' },
+    { cat:'write', title:'Constrained vocabulary', detail:'Write a scene without using any adjectives.' },
+    { cat:'write', title:'Time jump', detail:'One paragraph, but 10 years pass mid-sentence.' },
+    { cat:'write', title:'Reversal', detail:'Write an ending first, then the scene that leads to it.' },
+    // FABRICATION
+    { cat:'build', title:'Fix a problem', detail:'Make something that solves an annoyance you\'ve had this week.' },
+    { cat:'build', title:'Song-inspired build', detail:'Make an object based on a song you like — no explanation allowed, it just has to feel right.' },
+    { cat:'build', title:'Gift for a fictional character', detail:'Build something a character from your world would actually own and use.' },
+    { cat:'build', title:'Tiny convenience', detail:'Build the smallest possible object that makes one repeated task easier.' },
+    { cat:'build', title:'Emotion as object', detail:'Build something that represents a mood you had recently.' },
+    { cat:'build', title:'Replace it, but weirder', detail:'Rebuild a nonfunctional version of something you own, differently.' },
+    { cat:'build', title:'Costume accessory', detail:'Make one small wearable piece for a character or persona.' },
+    { cat:'build', title:'Inside joke', detail:'Build something only a specific friend or community would understand.' },
+    { cat:'build', title:'Prop for a scene that doesn\'t exist yet', detail:'Build the object first, invent the story after.' },
+    { cat:'build', title:'Upgrade', detail:'Modify an existing object you own to do one new thing.' },
+    { cat:'build', title:'Comfort object', detail:'Build something whose only job is to feel good to hold or use.' },
+    { cat:'build', title:'Set dressing', detail:'Build one small object that would sit unnoticed in the background of a bigger scene, but tells a story up close.' },
+  ];
+
+  const STORAGE_KEY = 'mave-daily-draw-state-v3';
+
+  function todayStr(){
+    const d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+  }
+  function todayDisplay(){
+    return new Date().toLocaleDateString(undefined, { month:'short', day:'numeric', year:'numeric' });
+  }
+  function shuffledIndices(n){
+    const arr = Array.from({length:n}, (_,i)=>i);
+    for(let i=arr.length-1;i>0;i--){
+      const j = Math.floor(Math.random()*(i+1));
+      [arr[i],arr[j]] = [arr[j],arr[i]];
+    }
+    return arr;
+  }
+  // Draw one random index out of the pool, removing it. Returns null if pool is empty.
+  function drawFromPool(pool){
+    if(pool.length === 0) return null;
+    const i = Math.floor(Math.random()*pool.length);
+    const idx = pool[i];
+    pool.splice(i,1);
+    return idx;
+  }
+  function freshState(round){
+    return {
+      pool: shuffledIndices(PROMPTS.length), // indices not yet drawn / back in the pile
+      round: round || 1,
+      entries: {} // date -> { idx, status: 'pending'|'done', note, dateDisplay, skippedIdxs: [] }
+    };
+  }
+
+  const els = {
+    ticketEl: document.getElementById('ticket'),
+    ticketId: document.getElementById('ticketId'),
+    stamp: document.getElementById('stamp'),
+    title: document.getElementById('promptTitle'),
+    detail: document.getElementById('promptDetail'),
+    skippedLine: document.getElementById('skippedLine'),
+    pulledOn: document.getElementById('pulledOn'),
+    roundLabel: document.getElementById('roundLabel'),
+    todayActions: document.getElementById('todayActions'),
+    tally: document.getElementById('tally'),
+    status: document.getElementById('status'),
+    reshuffleBtn: document.getElementById('reshuffleBtn'),
+    archiveToggle: document.getElementById('archiveToggle'),
+    archiveList: document.getElementById('archiveList'),
+  };
+
+  let state = null;
+
+  // Uses localStorage, so progress is saved per browser/device — no account needed.
+  async function loadState(){
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if(raw){
+        return JSON.parse(raw);
+      }
+    }catch(e){ /* no existing key, or storage unavailable */ }
+    return null;
+  }
+  async function saveState(){
+    try{
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }catch(e){
+      els.status.textContent = 'Could not save — your progress may not persist.';
+    }
+  }
+
+  function escapeHtml(str){
+    const d = document.createElement('div');
+    d.textContent = str;
+    return d.innerHTML;
+  }
+
+  // Resize + re-encode an uploaded image so it doesn't blow the localStorage quota.
+  // Caps the longest edge at 1000px and saves as JPEG.
+  function compressImageFile(file){
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('Could not read file'));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error('Could not load image'));
+        img.onload = () => {
+          const maxEdge = 1000;
+          let { width, height } = img;
+          if(width > maxEdge || height > maxEdge){
+            if(width > height){
+              height = Math.round(height * (maxEdge / width));
+              width = maxEdge;
+            } else {
+              width = Math.round(width * (maxEdge / height));
+              height = maxEdge;
+            }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+          resolve(canvas.toDataURL('image/jpeg', 0.75));
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function renderTally(){
+    const counts = { draw:0, photo:0, write:0, build:0 };
+    state.pool.forEach(idx => counts[PROMPTS[idx].cat]++);
+    els.tally.innerHTML = Object.keys(CATS).map(key =>
+      `<span><span class="dot ${key}"></span>${CATS[key].label} <b>${counts[key]}</b> in the pile</span>`
+    ).join('');
+  }
+
+  function renderArchive(){
+    const dates = Object.keys(state.entries).sort().reverse();
+    if(dates.length === 0){
+      els.archiveList.innerHTML = '<div class="archive-empty">No tickets pulled yet.</div>';
+      return;
+    }
+    const rows = dates.map(date => {
+      const e = state.entries[date];
+      const c = CATS[PROMPTS[e.idx].cat];
+      const title = PROMPTS[e.idx].title;
+      const statusLabel = e.status === 'done' ? 'Done' : 'Pending';
+      const noteHtml = e.note ? `<div class="note">"${escapeHtml(e.note)}"</div>` : '';
+      const imageHtml = e.image ? `<img class="archive-thumb" src="${e.image}" alt="${escapeHtml(title)} — submission">` : '';
+      const skippedHtml = (e.skippedIdxs && e.skippedIdxs.length)
+        ? `<div class="skipped-note">Skipped that day: ${e.skippedIdxs.map(i=>escapeHtml(PROMPTS[i].title)).join(', ')}</div>`
+        : '';
+      return `<div class="archive-item">
+        <div class="archive-item-top">
+          <span class="cat ${PROMPTS[e.idx].cat}">${c.label}</span>
+          <span class="txt">${title}</span>
+          <span class="status-tag ${e.status}">${statusLabel}</span>
+        </div>
+        ${noteHtml}
+        ${imageHtml}
+        ${skippedHtml}
+      </div>`;
+    });
+    els.archiveList.innerHTML = rows.join('');
+  }
+
+  function drawnSoFarLabel(){
+    const drawnCount = PROMPTS.length - state.pool.length;
+    return `TICKET ${drawnCount} / ${PROMPTS.length}`;
+  }
+
+  function renderTicketExhausted(){
+    els.ticketId.textContent = `DECK EMPTIED · ${PROMPTS.length}/${PROMPTS.length}`;
+    els.stamp.textContent = 'Done';
+    els.stamp.className = 'stamp';
+    els.stamp.style.color = 'var(--cyan)';
+    els.title.textContent = 'You pulled every ticket in the deck.';
+    els.detail.textContent = 'Reshuffle to start a new round — the same 49 prompts, a new order.';
+    els.skippedLine.innerHTML = '';
+    els.pulledOn.textContent = `Completed round ${state.round}`;
+    els.roundLabel.textContent = '';
+    els.todayActions.innerHTML = '';
+  }
+
+  function renderTicketForToday(){
+    const today = todayStr();
+    const entry = state.entries[today];
+    const p = PROMPTS[entry.idx];
+    const cat = CATS[p.cat];
+
+    els.ticketId.textContent = drawnSoFarLabel();
+    els.stamp.textContent = cat.label;
+    els.stamp.className = `stamp ${cat.stampClass}`;
+    els.title.textContent = p.title;
+    els.detail.textContent = p.detail;
+    els.pulledOn.textContent = `Pulled ${entry.dateDisplay}`;
+    els.roundLabel.textContent = `Round ${state.round}`;
+
+    if(entry.skippedIdxs && entry.skippedIdxs.length){
+      els.skippedLine.innerHTML = `<div class="skipped-line">Skipped today &rarr; back in the pile: ${entry.skippedIdxs.map(i=>`<b>${escapeHtml(PROMPTS[i].title)}</b>`).join(', ')}</div>`;
+    } else {
+      els.skippedLine.innerHTML = '';
+    }
+
+    renderTodayActions(entry);
+  }
+
+  // Holds an uploaded-but-not-yet-logged image (data URL) for today's pending entry.
+  let pendingImage = null;
+
+  function renderUploadRow(){
+    if(pendingImage){
+      return `<div class="image-preview">
+          <img src="${pendingImage}" alt="Upload preview">
+          <button type="button" class="remove-img" id="removeImgBtn" title="Remove image">&times;</button>
+        </div>`;
+    }
+    return `<label class="upload-label" for="imageInput">+ Add a photo</label>
+      <input type="file" accept="image/*" id="imageInput">`;
+  }
+
+  function renderTodayActions(entry){
+    if(entry.status === 'pending'){
+      const skipDisabled = state.pool.length === 0;
+      els.todayActions.innerHTML = `
+        <textarea id="noteInput" placeholder="What did you make today? (optional)"></textarea>
+        <div class="upload-row" id="uploadRow">${renderUploadRow()}</div>
+        <div class="action-row">
+          <button class="btn-primary" id="logDoneBtn">Log it as done</button>
+          <button class="btn-skip" id="skipBtn" ${skipDisabled ? 'disabled' : ''}>Skip &amp; draw another</button>
+        </div>
+        ${skipDisabled ? '<div class="hint">This is the last prompt in the pile — no other tickets left to swap in.</div>' : ''}
+        ${(entry.skippedIdxs && entry.skippedIdxs.length) ? '<div class="action-row"><button class="btn-ghost btn-small" id="undoSkipBtn">Undo last skip</button></div>' : ''}
+      `;
+      const wireUploadRow = () => {
+        const input = document.getElementById('imageInput');
+        if(input){
+          input.addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if(!file) return;
+            els.status.textContent = 'Processing image…';
+            try{
+              pendingImage = await compressImageFile(file);
+              document.getElementById('uploadRow').innerHTML = renderUploadRow();
+              wireUploadRow();
+            }catch(err){
+              els.status.textContent = 'Could not load that image — try a different file.';
+            }
+            els.status.textContent = '';
+          });
+        }
+        const removeBtn = document.getElementById('removeImgBtn');
+        if(removeBtn){
+          removeBtn.addEventListener('click', () => {
+            pendingImage = null;
+            document.getElementById('uploadRow').innerHTML = renderUploadRow();
+            wireUploadRow();
+          });
+        }
+      };
+      wireUploadRow();
+
+      document.getElementById('logDoneBtn').addEventListener('click', async () => {
+        const note = document.getElementById('noteInput').value.trim();
+        entry.status = 'done';
+        entry.note = note;
+        if(pendingImage){ entry.image = pendingImage; } else { delete entry.image; }
+        pendingImage = null;
+        try{
+          await saveState();
+        }catch(err){
+          els.status.textContent = 'Could not save — the image may be too large for storage.';
+        }
+        renderTicketForToday();
+        renderTally();
+        renderArchive();
+      });
+      if(!skipDisabled){
+        document.getElementById('skipBtn').addEventListener('click', async () => {
+          const skippedIdx = entry.idx;
+          const newIdx = drawFromPool(state.pool);
+          state.pool.push(skippedIdx); // back in the pile
+          entry.skippedIdxs = entry.skippedIdxs || [];
+          entry.skippedIdxs.push(skippedIdx);
+          entry.idx = newIdx;
+          entry.status = 'pending';
+          entry.note = '';
+          pendingImage = null;
+          await saveState();
+          renderTicketForToday();
+          renderTally();
+          renderArchive();
+        });
+      }
+      const undoBtn = document.getElementById('undoSkipBtn');
+      if(undoBtn){
+        undoBtn.addEventListener('click', async () => {
+          const previousIdx = entry.skippedIdxs.pop();
+          state.pool.push(entry.idx); // return current card to the pile
+          const pos = state.pool.indexOf(previousIdx);
+          if(pos > -1) state.pool.splice(pos,1); // pull the previous card back out
+          entry.idx = previousIdx;
+          entry.status = 'pending';
+          entry.note = '';
+          pendingImage = null;
+          await saveState();
+          renderTicketForToday();
+          renderTally();
+          renderArchive();
+        });
+      }
+    } else if(entry.status === 'done'){
+      const imageHtml = entry.image ? `<img class="logged-image" src="${entry.image}" alt="Your submission">` : '';
+      els.todayActions.innerHTML = `
+        <div class="logged-note">
+          <span class="label">Logged</span>
+          ${entry.note ? escapeHtml(entry.note) : '<em>Marked done, no notes added.</em>'}
+          ${imageHtml}
+        </div>
+        <div class="action-row">
+          <button class="btn-ghost btn-small" id="editEntryBtn">Edit entry</button>
+        </div>
+      `;
+      document.getElementById('editEntryBtn').addEventListener('click', () => {
+        entry.status = 'pending';
+        pendingImage = entry.image || null;
+        renderTicketForToday();
+      });
+    }
+  }
+
+  async function init(){
+    state = await loadState();
+    if(!state){
+      state = freshState(1);
+    }
+    const today = todayStr();
+
+    if(!state.entries[today]){
+      const idx = drawFromPool(state.pool);
+      if(idx !== null){
+        state.entries[today] = {
+          idx,
+          status: 'pending',
+          note: '',
+          dateDisplay: todayDisplay(),
+          skippedIdxs: []
+        };
+        await saveState();
+      }
+    }
+
+    if(state.entries[today]){
+      renderTicketForToday();
+    } else {
+      renderTicketExhausted();
+    }
+
+    renderTally();
+    renderArchive();
+  }
+
+  els.reshuffleBtn.addEventListener('click', async () => {
+    if(state.pool.length > 0){
+      const ok = confirm('There are still tickets left in the pile. Reshuffle anyway and start fresh?');
+      if(!ok) return;
+    }
+    state = freshState((state.round || 1) + 1);
+    await saveState();
+    els.status.textContent = 'Deck reshuffled. Refreshing today\'s ticket…';
+    await init();
+    setTimeout(()=>{ els.status.textContent=''; }, 2500);
+  });
+
+  els.archiveToggle.addEventListener('click', () => {
+    const open = els.archiveList.classList.toggle('open');
+    els.archiveToggle.textContent = open ? 'Hide archive ▴' : 'Show archive ▾';
+  });
+
+  document.getElementById('exportBtn').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `daily-draw-backup-${todayStr()}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    els.status.textContent = 'Backup downloaded.';
+    setTimeout(()=>{ els.status.textContent=''; }, 2500);
+  });
+
+  const importFileInput = document.getElementById('importFile');
+  document.getElementById('importBtn').addEventListener('click', () => {
+    importFileInput.click();
+  });
+  importFileInput.addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    if(!file) return;
+    try{
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      if(!parsed || !parsed.entries || !Array.isArray(parsed.pool)){
+        throw new Error('Not a recognized backup file');
+      }
+      const ok = confirm('This replaces everything currently saved in this browser with the backup file. Continue?');
+      if(!ok){ importFileInput.value = ''; return; }
+      state = parsed;
+      await saveState();
+      await init();
+      els.status.textContent = 'Backup restored.';
+      setTimeout(()=>{ els.status.textContent=''; }, 2500);
+    }catch(err){
+      els.status.textContent = 'Could not read that file — is it a Daily Draw backup?';
+    }
+    importFileInput.value = '';
+  });
+
+  init();
+})();
+</script>
+</body>
+</html>
